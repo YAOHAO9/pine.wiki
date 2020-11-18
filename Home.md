@@ -34,52 +34,47 @@ vi main.go
 package main
 
 import (
-	"github.com/YAOHAO9/pine/application"
-	"github.com/YAOHAO9/pine/application/config"
-	"github.com/YAOHAO9/pine/rpc/context"
-	"github.com/YAOHAO9/pine/rpc/handler"
+    "github.com/YAOHAO9/pine/application"
+    "github.com/YAOHAO9/pine/application/config"
+    "github.com/YAOHAO9/pine/rpc/context"
+    "github.com/YAOHAO9/pine/rpc/handler"
 )
 
 func main() {
-	app := application.CreateApp()
+    app := application.CreateApp()
 
-  // 作为Connector启动
-	app.AsConnector(func(uid string, token string, sessionData map[string]interface{}) error {
+    // 作为Connector启动
+    app.AsConnector(func(uid string, token string, sessionData map[string]interface{}) error {
 
-		if uid == "" || token == "" {
-			return errors.New("Invalid token")
-		}
-		sessionData[token] = token
+        if uid == "" || token == "" {
+            return errors.New("Invalid token")
+        }
+        sessionData[token] = token
 
-		return nil
-	})
+        return nil
+    })
 
-  // 注册处理客户端请求的Handler
-	app.RegisteHandler("handler", func(respCtx *context.RPCCtx) *handler.Resp {
-		return &handler.Resp{
-			Data: config.GetServerConfig().ID + ": 收到Handler消息",
-		}
-	})
-  // 注册系统间调用的RPC
-	app.RegisteRemoter("rpc", func(respCtx *context.RPCCtx) *handler.Resp {
+    // 注册处理客户端请求的Handler
+    app.RegisteHandler("handler", func(respCtx *context.RPCCtx) *handler.Resp {
+        return &handler.Resp{
+            Data: config.GetServerConfig().ID + ": 收到Handler消息",
+        }
+    })
 
-		return &handler.Resp{
-			Data: config.GetServerConfig().ID + ": 收到Rpc消息",
-		}
-  })
+    // 注册系统间调用的RPC
+    app.RegisteRemoter("rpc", func(respCtx *context.RPCCtx) *handler.Resp {
+        return &handler.Resp{
+            Data: config.GetServerConfig().ID + ": 收到Rpc消息",
+        }
+    })
 
-	app.Start()
+    app.Start()
 }
 ```
 
 #### 启动一个connector服务
 ```
 go run connector/main.go #一个最简单的connector已经启动好了
-```
-
-#### 连接到Connector
-```
-ws://127.0.0.1:3014?id=hao&token=xxxxxxx 
 ```
 
 #### 连接测试
@@ -90,6 +85,7 @@ node index.js
 
 #### index.js
 ```typescript
+// js
 const Pine = require("pine-client").default
 
 const pine = Pine.init()
@@ -101,8 +97,22 @@ pine.connect(`ws://127.0.0.1:3014?id=hao&token=ksYNdrAo`)
             console.warn('Response:', response)
         })
     })
-```
+/* ts版
+import Pine from "pine-client"
 
+(async () => {
+
+    const pine = Pine.init()
+    await pine.connect(`ws://127.0.0.1:3014?id=hao&token=ksYNdrAo`)
+
+    let requestData = { a: 1 }
+    pine.request('connector.handler', requestData, (response) => {
+        console.warn('Response:', response)
+    })
+
+})() 
+*/
+```
 ### 更多 
 + [zookeeper](./Zookeeper)
 + [route](./Route)
