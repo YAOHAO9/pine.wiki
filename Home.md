@@ -106,7 +106,7 @@ pine.connect(`ws://127.0.0.1:3014?id=hao&token=ksYNdrAo`)
 ```
 
 #### 更多 
-[zookeeper](./Zookeeper.md)
-[route](./Route.md)
-[filter](./Filter.md)
-[k8s](./K8s.md)
+[zookeeper](./Zookeeper)
+[route](./Route)
+[filter](./Filter)
+[k8s](./K8s)
