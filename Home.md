@@ -1,6 +1,6 @@
-[TOC]
 ### pine
 pine 架构理念来源于pomelo(pinus)，以最简洁的方式实现go语言版本的pomelo，希望pine可以站在巨人的肩膀上走的更远
+
 ### Getting started
 
 ####　初始化项目
@@ -86,105 +86,27 @@ ws://127.0.0.1:3014?id=hao&token=xxxxxxx
 
 #### 连接测试
 ```bash
-npm install ts-node typescript -g
-ts-node index.ts
+npm install pine-client
+node index.js
 ```
 
-#### index.ts
+#### index.js
 ```typescript
-import * as WebSocket from 'ws'
+const Pine = require("pine-client").default
 
-const requestMap = {}
-const ws = new WebSocket('ws://127.0.0.1:3014?id=hao&token=ksYNdrAo')
-ws.onopen = async (_: WebSocket.OpenEvent) => {
-    console.warn('已连接')
+const pine = Pine.init()
 
-    for (let index = 1; index < 100; index++) {
-        sendMessage(index).then(data => {
-            console.log(data)
+pine.connect(`ws://127.0.0.1:3014?id=hao&token=ksYNdrAo`)
+    .then(() => {
+        let requestData = { a: 1 }
+        pine.request('connector.handler', requestData, (response) => {
+            console.warn('Response:', response)
         })
-    }
-}
-
-function sendMessage(index) {
-    return new Promise((resolve,) => {
-        ws.send(JSON.stringify({
-            Route: 'connector.handler',
-            RequestID: index,
-            Data: { RequestID: index }
-        }))
-
-        requestMap[index] = (data) => {
-            resolve(data)
-        }
     })
-}
-
-ws.onmessage = (event: WebSocket.MessageEvent) => {
-    const data = JSON.parse(event.data.toString())
-    if (data.RequestID) {
-        const cb = requestMap[data.RequestID]
-        delete requestMap[data.RequestID]
-        cb(data)
-    } else {
-        console.warn(data)
-    }
-}
-
-ws.onclose = (event: WebSocket.CloseEvent) => {
-    console.warn('连接被关闭', event.reason)
-}
-
-ws.onerror = (event: WebSocket.ErrorEvent) => {
-    console.error(event.message)
-}
 ```
 
-#### zookeeper docker-compose.yml
-(账号：admin 密码：admin)
-```
-version: '3.1'
-
-services:
-  zoo1:
-    image: zookeeper
-    hostname: zoo1
-    ports:
-      - 2181:2181
-    environment:
-      ZOO_MY_ID: 1
-      ZOO_SERVERS: server.1=0.0.0.0:2888:3888;2181 server.2=zoo2:2888:3888;2181 server.3=zoo3:2888:3888;2181
-
-  zoo2:
-    image: zookeeper
-    hostname: zoo2
-    ports:
-      - 2182:2181
-    environment:
-      ZOO_MY_ID: 2
-      ZOO_SERVERS: server.1=zoo1:2888:3888;2181 server.2=0.0.0.0:2888:3888;2181 server.3=zoo3:2888:3888;2181
-
-  zoo3:
-    image: zookeeper
-    hostname: zoo3
-    ports:
-      - 2183:2181
-    environment:
-      ZOO_MY_ID: 3
-      ZOO_SERVERS: server.1=zoo1:2888:3888;2181 server.2=zoo2:2888:3888;2181 server.3=0.0.0.0:2888:3888;2181
-
-  node-zk-browser:
-    image: fify/node-zk-browser
-    hostname: node-zk-browser
-    ports:
-      - "3000:3000"
-    environment:
-      ZK_HOST: zoo1:2181
-```
-
-### 更多
-##### 添加子游戏
-##### 添加路由
-##### 添加filter
-##### docker-compose
-##### k8s
+#### 更多 
+[zookeeper](./Zookeeper.md)
+[route](./Route.md)
+[filter](./Filter.md)
+[k8s](./K8s.md)
