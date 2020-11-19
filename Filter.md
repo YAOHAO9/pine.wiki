@@ -2,14 +2,14 @@
 #### BeforeFilter
 ```go
 app.RegisteHandlerBeforeFilter(func(rpcCtx *context.RPCCtx) (next bool) {
-        // logrus.Info("BeforeFilter => requestId: ", rpcCtx.GetRequestID())
-        return true
-    })
+    // logrus.Info("BeforeFilter => requestId: ", rpcCtx.GetRequestID())
+    return true
+})
 ```
 #### AfterFilter
-```
+```go
 app.RegisteHandlerAfterFilter(func(rpcResp *message.RPCResp) (next bool) {
-        // logrus.Info("AfterFilter hangler:", rpcResp.Handler, " RequestId: ", rpcResp.RequestID)
-        return true
-    })
+    // logrus.Info("AfterFilter hangler:", rpcResp.Handler, " RequestId: ", rpcResp.RequestID)
+    return true
+})
 ```
