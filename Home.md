@@ -114,7 +114,9 @@ import Pine from "pine-client"
 */
 ```
 ### 更多 
-+ [zookeeper](./Zookeeper)
-+ [route](./Route)
-+ [filter](./Filter)
-+ [k8s](./K8s)
++ [docker-compose 部署zookeeper](./Zookeeper)
++ [RPC](./RPC)
++ [router 路由](./Router)
++ [filter 过滤器](./Filter)
++ [channel 推送消息](./K8s)
++ [k8s 部署](./K8s)
