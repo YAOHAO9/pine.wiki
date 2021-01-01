@@ -16,12 +16,12 @@ Server:
   Host: 127.0.0.1 
   Port: 3014 
   Token: ksYNdrAo # 集群认证Token
-  LogType: "Console" # Console/File 
-  LogLevel: "Debug" # Debug/Info/Warn/Error
+  LogType: "Console" # Console File 
+  LogLevel: "Error" # Debug Info Warn Error
 
 Zookeeper:
   Host: 127.0.0.1
-  Port: 2181 
+  Port: 2182
 ```
 
 #### main.go
@@ -44,7 +44,7 @@ func main() {
     app := application.CreateApp()
 
     // 作为Connector启动
-    app.AsConnector(func(uid string, token string, sessionData map[string]interface{}) error {
+    app.AsConnector(func(uid string, token string, sessionData map[string]string) error {
 
         if uid == "" || token == "" {
             return errors.New("Invalid token")
@@ -55,19 +55,14 @@ func main() {
     })
 
     // 注册处理客户端请求的Handler
-    app.RegisteHandler("handler", func(respCtx *context.RPCCtx) *handler.Resp {
-        return &handler.Resp{
-            Data: config.GetServerConfig().ID + ": 收到Handler消息",
-        }
-    })
+    app.RegisteHandler("handler", func(rpcCtx *context.RPCCtx, data map[string]interface{}) {
 
-    // 注册系统间调用的RPC
-    app.RegisteRemoter("rpc", func(respCtx *context.RPCCtx) *handler.Resp {
-        return &handler.Resp{
-            Data: config.GetServerConfig().ID + ": 收到Rpc消息",
-        }
+        rpcCtx.SendMsg(map[string]interface{}{
+            "Route":     "onMsgJSON",
+            "heiheihie": "heiheihei",
+        })
     })
-
+    
     app.Start()
 }
 ```
@@ -114,9 +109,9 @@ import Pine from "pine-client"
 */
 ```
 ### 更多 
-+ [docker-compose 部署zookeeper](./Zookeeper)
-+ [RPC](./RPC)
-+ [router 路由](./Router)
-+ [filter 过滤器](./Filter)
-+ [channel 推送消息](./K8s)
-+ [k8s 部署](./K8s)
++ [Docker-compose 部署zookeeper](./Zookeeper)
++ [Rpc](./Rpc)
++ [Router 路由](./Router)
++ [Filter 过滤器](./Filter)
++ [Channel 推送消息](./Channel)
++ [K8s 部署](./K8s)

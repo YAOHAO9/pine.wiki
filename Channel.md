@@ -7,14 +7,15 @@ pine.on('onMsg', (data) => {
 })
 ```
 
-#### 直接推送
+#### 直接推送或广播
 ```go
-app.RegisteHandler("handler", func(rpcCtx *context.RPCCtx) *handler.Resp {
+app.RegisteHandler("handler", func(rpcCtx *context.RPCCtx, data *handlermessage.Handler) {
 
-    // 不加入channel直接推送给个人
-    channel.PushMessageBySession(rpcCtx.Session, "onMsg", rpcCtx.GetRequestID())
-
-    return nil
+    // 直接通过session推送消息
+    channelservice.PushMessageBySession(rpcCtx.Session, "onMsg", "hahahah")
+   
+     // 广播给所有人
+    channelservice.BroadCast("onMsg", "==========广播广播广播广播广播==========")
 })
 ```
 
@@ -22,13 +23,29 @@ app.RegisteHandler("handler", func(rpcCtx *context.RPCCtx) *handler.Resp {
 ```go
 app.RegisteHandler("handler", func(rpcCtx *context.RPCCtx) *handler.Resp {
 
-    channelInstance := channelfactory.CreateChannel("101")
-    channelInstance.Add(rpcCtx.Session.UID, rpcCtx.Session)
-    
-    channelInstance.PushMessage("onMsg", "PushMessage")                                               // 推所有在当前channel中的玩家
-    channelInstance.PushMessageToOthers([]string{rpcCtx.Session.UID}, "onMsg", "PushMessageToOthers") // 推除了切片内的channel中的玩家
-    channelInstance.PushMessageToUser(rpcCtx.Session.UID, "onMsg", "PushMessageToUser")               // 只给当前玩家
-    channelInstance.PushMessageToUsers([]string{rpcCtx.Session.UID}, "onMsg", "PushMessageToUsers")   // 只给切片的指定的玩家
+    // 创建channel。通过channel推送消息
+    channel := channelservice.CreateChannel("101")
+    channel.Add(rpcCtx.Session.UID, rpcCtx.Session)
+    // 推送给所有在当前channel中的玩家
+    channel.PushMessage("onMsg1", map[string]string{
+        "Name": "onMsg",
+        "Data": "啊哈哈傻法师打上发发",
+    })
+    // 推送给除了切片内的channel中的玩家
+    channel.PushMessageToOthers([]string{rpcCtx.Session.UID}, "onMsg2", map[string]string{
+        "Name": "onMsg",
+        "Data": "啊哈哈傻法师打上发发",
+    })
+    // 只推送给当前玩家
+    channel.PushMessageToUser(rpcCtx.Session.UID, "onMsg3", map[string]string{
+        "Name": "onMsg",
+        "Data": "啊哈哈傻法师打上发发",
+    })
+    // 只推送给切片的指定的玩家
+    channel.PushMessageToUsers([]string{rpcCtx.Session.UID}, "onMsg4", map[string]string{
+        "Name": "onMsg",
+        "Data": "啊哈哈傻法师打上发发",
+    })
 
     return nil
 })

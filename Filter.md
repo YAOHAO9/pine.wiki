@@ -3,32 +3,27 @@
 #### 注册 BeforeFilter
 ```go
 app.RegisteHandlerBeforeFilter(func(rpcCtx *context.RPCCtx) (next bool) {
-
-    lastEnterRoomTimeInterface := rpcCtx.Session.Data["lastEnterRoomTime"]
-    if lastEnterRoomTimeInterface != nil {
-        if lastEnterRoomTime, ok := lastEnterRoomTimeInterface.(time.Time); ok && lastEnterRoomTime.Sub(timeNow()) > time.Second {
-            rpcCtx.SendMsg("操作太频繁", message.StatusCode.Fail) // 返回结果
-            return false                                     // 停止执行下个before filter以及hanler
+    if rpcCtx.GetHandler() == "enterRoom" {
+        lastEnterRoomTimeInterface := rpcCtx.Session.Data["lastEnterRoomTime"]
+        if lastEnterRoomTimeInterface != "" {
+            timestamp, e := strconv.ParseInt(lastEnterRoomTimeInterface, 10, 64)
+            if e != nil {
+                logrus.Error("不能将", lastEnterRoomTimeInterface, "转换成时间戳")
+            } else if time.Now().Sub(time.Unix(timestamp, 0)) < time.Second {
+                logrus.Error([]byte("操作太频繁")) // 返回结果
+                return false                  // 停止执行下个before filter以及hanler
+            }
         }
+        rpcCtx.Session.Set("lastEnterRoomTime", fmt.Sprint(time.Now().Unix()))
+        sessionservice.UpdateSession(rpcCtx.Session, "lastEnterRoomTime")
     }
-
-    rpcCtx.Session.Set("lastEnterRoomTime", time.Now())
-    application.UpdateSession(rpcCtx.Session, "lastEnterRoomTime")
     return true // 继续执行下个before filter直到执行handler
 })
 ```
 
 #### 注册 AfterFilter
 ```go
-app.RegisteHandlerAfterFilter(func(rpcResp *message.RPCResp) (next bool) {
-
-    // 修改pine定义的错误码
-    if rpcResp.Code == message.StatusCode.Fail {
-        rpcResp.Code = 400 // 自定义错误码
-    } else if rpcResp.Code == message.StatusCode.Successful {
-        rpcResp.Code = 200 // 自定义成功码
-    }
-
-    return true // return true继续执行下个after filter, return false停止执行下个after filter
-})
+    app.RegisteHandlerAfterFilter(func(rpcResp *message.PineMsg) (next bool) {
+        return true // return true继续执行下个after filter, return false停止执行下个after filter
+    })
 ```
