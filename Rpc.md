@@ -3,16 +3,14 @@
 
 #### 注册RPC处理函数
 ```go
-// robot server
-    // 注册系统间调用的RPC
-    app.RegisteRemoter("getOneRobot", func(rpcCtx *context.RPCCtx, data interface{}) {
-
-        rpcCtx.SendMsg(map[string]interface{}{
-            "name": "盖伦",
-            "sex":  1,
-            "age":  18,
-        })
+// 注册系统间调用的RPC
+app.RegisteRemoter("getOneRobot", func(rpcCtx *context.RPCCtx, data interface{}) {
+    rpcCtx.SendMsg(map[string]interface{}{
+        "name": "盖伦",
+        "sex":  1,
+        "age":  18,
     })
+})
 ```
 
 ### 发起RPC请求 

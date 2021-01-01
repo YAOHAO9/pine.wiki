@@ -1,10 +1,14 @@
 ### Channel
 
-#### 监听
+#### Js监听
 ```typescript
-pine.on('onMsg', (data) => {
+const Pine = require("pine-client").default
+
+pine.on('connector.onMsg', (data) => { // 监听请求
     console.warn('onMsg', data)
 })
+
+pine.connect(`ws://127.0.0.1:3014?id=hao&token=ksYNdrAo`) // 连接到服务端
 ```
 
 #### 直接推送或广播
