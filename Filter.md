@@ -23,7 +23,7 @@ app.RegisteHandlerBeforeFilter(func(rpcCtx *context.RPCCtx) (next bool) {
 
 #### 注册 AfterFilter
 ```go
-    app.RegisteHandlerAfterFilter(func(rpcResp *message.PineMsg) (next bool) {
-        return true // return true继续执行下个after filter, return false停止执行下个after filter
-    })
+app.RegisteHandlerAfterFilter(func(rpcResp *message.PineMsg) (next bool) {
+    return true // return true继续执行下个after filter, return false停止执行下个after filter
+})
 ```

@@ -8,7 +8,7 @@ go get github.com/YAOHAO9/pine@0.8
 ```
 
 #### config.yaml
-```
+```yaml
 Server:
   SystemName: "awesome_pine"
   ID: connector-0 # 唯一ID
@@ -68,7 +68,7 @@ func main() {
 ```
 
 #### 启动一个connector服务
-```
+```bash
 go run connector/main.go #一个最简单的connector已经启动好了
 ```
 
@@ -78,42 +78,30 @@ npm install pine-client
 node index.js
 ```
 
-#### index.js
+#### 客户端代码
 ```typescript
-// js
-const Pine = require("pine-client").default
-
-const pine = Pine.init()
-
-pine.connect(`ws://127.0.0.1:3014?id=hao&token=ksYNdrAo`)
-    .then(() => {
-        let requestData = { a: 1 }
-        pine.request('connector.handler', requestData, (response) => {
-            console.warn('Response:', response)
-        })
-    })
-/* ts版
 import Pine from "pine-client"
 
 (async () => {
 
     const pine = Pine.init()
-    await pine.connect(`ws://127.0.0.1:3014?id=hao&token=ksYNdrAo`)
+    await pine.connect(`ws://127.0.0.1:3014?id=${Math.random()}&token=ksYNdrAo`)
 
     let requestData = { a: 1 }
-    pine.request('connector.handler', requestData, (response) => {
-        console.warn('Response:', response)
-    })
+    let response = await pine.request('connector.handler', requestData)
+    console.warn('Response:', response)
 
 })() 
-*/
 ```
+
 ### 更多 
 + [Docker-compose 部署zookeeper](./Zookeeper)
++ [Client 客户端](./Client)
 + [Rpc](./Rpc)
 + [Router 路由](./Router)
++ [Protobuf 数据压缩](./Protobuf)
 + [Filter 过滤器](./Filter)
 + [Channel 推送消息](./Channel)
 + [CompressRouter 路由压缩](./CompressRouter)
-+ [Protobuf 数据压缩](./Protobuf)
++ [Log 日志](./Log)
 + [K8s 部署](./K8s)

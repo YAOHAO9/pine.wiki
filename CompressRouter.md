@@ -1,4 +1,5 @@
-### 路由压缩
+
+### 路由压缩（可略过）
 
 目前这个系统都是统一的二级路由。如：connector.handler 意味着，这个消息将被路由到connector服中，一个名为handler的Handler函数来处理这个请求
 

@@ -1,6 +1,6 @@
-### Protobuf
+### Protobuf 数据压缩
 
-在项目目录下新建一个proto目录，并在下面新建client.proto、server.proto两个文件，如下所示：
+在项目目录下新建一个proto目录，并在下面新建server.proto个，如下所示：
 
 ```
 ...
@@ -13,8 +13,8 @@ go.sum
 ...
 ```
 
-### server.proto
-
+### 定义proto
+server.proto
 ```protobuf
 syntax = "proto3";
 
@@ -38,45 +38,26 @@ message onMsg { // 客户端监听的Event
     string Data = 2; 
 }
 ```
+
+### 转换成go struct
+```bash
+protoc --go_out=proto --proto_path=proto proto/*.proto  --experimental_allow_proto3_optional
+```
+
 ### 服务端
 ```go
-app.RegisteHandler("handler", func(rpcCtx *context.RPCCtx, data *handlermessage.Handler) {
-
-        logrus.Info(data)
-
-        channelservice.PushMessageBySession(rpcCtx.Session, "onMsg", &handlermessage.OnMsg{
-            Name: "From onMsg",
-            Data: "哈哈哈哈哈",
-        })
-
-        handlerResp := &handlermessage.HandlerResp{
-            Code:    1,
-            Name:    "HandlerResp",
-            Message: "HandlerResp Message",
-        }
-
-        rpcCtx.SendMsg(handlerResp)
-
+app.RegisteHandler("handler", func(rpcCtx *context.RPCCtx, data *handlermessage.Handler/*如果proto有定义该handler的请求参数，则这边必须是上面命令生成的struct的指针*/) {
+    channelservice.PushMessageBySession(rpcCtx.Session, "onMsg", &handlermessage.OnMsg{
+        Name: "From onMsg",
+        Data: "哈哈哈哈哈",
     })
-```
-### 客户端
-
-```ts
-import Pine from 'pine-client'
-
-(async () => {
-
-    const pine = Pine.init()
-    await pine.connect(`ws://127.0.0.1:3014?id=${Math.random()}&token=ksYNdrAo`)
-
-    pine.on('connector.onMsg', (data) => {
-        console.warn('onMsg', data)
-    })
-
-    await pine.fetchProto('connector') // 第一次访问connector前先获取protobuf描述文件
-    const requestDadtaJSON = { Name: 'JSON request', Age: 18 } //
-    pine.request('connector.handler', requestDataJSON, (data) => { // 根据'connector.handler'，使用message handler 对requestDadtaJSON进行编码
-        console.warn(data)
-    })
-})()
+    // logrus.Warn(data)
+    
+    handlerResp := &handlermessage.HandlerResp{/*如果proto有定义该handler的请求的response，则这边必须是上面命令生成的struct的指针变量*/
+        Code:    1,
+        Name:    "HandlerResp",
+        Message: "HandlerResp Message",
+    }
+    rpcCtx.SendMsg(handlerResp)
+})
 ```
